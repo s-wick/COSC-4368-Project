@@ -6,10 +6,12 @@
 |------|---------|
 | `src/data.py` | Loads IMDB from Hugging Face, creates and verifies the shared split, returns train/val (`load_split`) and test (`load_test`) as `datasets.Dataset` objects with columns `text` and `label` (0 = negative, 1 = positive). |
 | `src/results.py` | Results schema, `compute_metrics`, writing and reading result JSON files and per-example prediction CSVs. |
+| `src/baseline.py` | TF-IDF + logistic regression: `tune` (grid on validation), `fit_eval` (timed final fit and test prediction), `hyperparameters`. Works on plain lists of texts and labels; never loads data itself. `fit_eval` also returns the fitted vectorizer and classifier (for top-coefficient analysis). |
+| `scripts/baseline.py` | `tune` and `final` commands for the baseline. `tune` writes `results/tuning/tfidf_logreg_<n>.json` (all grid rows plus best). `final` takes its hyperparameters from that file and writes the result and prediction files. |
 | `scripts/make_split.py` | Creates `splits/imdb_seed42.json` once, or verifies it, and prints class counts. |
 | `tests/` | Fast tests for the split logic and the results helpers. No network or GPU. |
 
-Planned (not written yet): a baseline training script, a DistilBERT training script with a smoke-test mode, and an error-analysis script or notebook.
+Planned (not written yet): a DistilBERT training script with a smoke-test mode, and an error-analysis script or notebook.
 
 ## Data flow
 

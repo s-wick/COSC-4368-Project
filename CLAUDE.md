@@ -25,7 +25,7 @@ python -m scripts.make_split     # create the split once, or verify it (download
 ```
 
 Experiment entry points are not written yet. Add their exact commands here when they exist:
-- Baseline: TODO (`scripts/` entry point, CPU)
+- Baseline (CPU), per training size N in 500, 2000, 10000, 25000: `python -m scripts.baseline tune --train-size N` (validation only, writes `results/tuning/`), then `python -m scripts.baseline final --train-size N` (reads the tuning file, evaluates test once, writes result and predictions; refuses to run twice). Done for all four sizes.
 - DistilBERT smoke test (64 examples, 1 epoch, CPU): TODO
 - DistilBERT full run (GPU, checkpoint every epoch to a configurable output dir): TODO
 - Error analysis: TODO
@@ -33,7 +33,7 @@ Experiment entry points are not written yet. Add their exact commands here when 
 ## Layout
 
 ```
-src/         modules: data.py (loading, split), results.py (schema, result and prediction files)
+src/         modules: data.py (loading, split), results.py (schema, result and prediction files), baseline.py (TF-IDF + logistic regression)
 scripts/     entry points, run as `python -m scripts.<name>`
 tests/       fast tests (pytest), no network or GPU
 notebooks/   only thin GPU launchers that call into src/ (none yet)
