@@ -26,6 +26,10 @@ The fixed training order interleaves the two classes, so `train[:n]` is exactly 
 
 `results/<model>_<train_size>.json` holds only final test evaluations, written through `src/results.py`, which validates the schema and refuses to overwrite. Validation tuning output goes under `results/tuning/`. Per-example test predictions are saved as CSV so error analysis does not need to re-run models or touch the test set again.
 
+## 2026-11-29: Keep IMDB's duplicate reviews
+
+The split is disjoint by index, but IMDB itself contains repeated review texts. Measured on our split (exact text match): 97 distinct texts appear in both train and test, 26 in both train and validation, and 60 in both validation and test. There are also repeats inside each split (96 extra copies in train, 8 in validation, 131 in test). These come from the dataset, not from the split code. We keep them so our numbers stay comparable with other work on IMDB. The overlap is under 0.5% of the test set. The report should mention it, and the error analysis can check whether any misclassified reviews are duplicates.
+
 ## 2026-11-29: Metric and timing definitions
 
 F1 is the F1 score of the positive class (label 1). Training time is wall-clock time to fit the final model, including feature extraction or tokenization of the training data. Inference time is wall-clock time to predict the whole test set, including vectorization or tokenization. Hardware is recorded with each result.

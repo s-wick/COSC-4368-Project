@@ -38,10 +38,8 @@ Papers to review and cite:
 
 ## 7. Discussion and limitations (about 0.5 page)
 - Interpreting the gap and its cost.
-- Limitations: one dataset, one seed, validation and test share movies, timings on different hardware, limited DistilBERT tuning.
+- Limitations: one dataset, one seed, validation and test share movies, IMDB's duplicate reviews across splits, timings on different hardware, limited DistilBERT tuning.
 
 ## 8. Conclusion (a few sentences)
 
 ## References
-
-## Appendix or statement: AI usage (see `docs/ai-usage.md`; check the syllabus for requirements)

@@ -47,7 +47,6 @@ docs/        long-lived docs; STATUS.md is the handoff file
 - Write results only with `src.results.make_result` + `write_result`, and predictions with `write_predictions`. They validate the schema and refuse to overwrite.
 - Validation-set tuning output is free-form and goes under `results/tuning/`.
 - Update the docs in the same commit as the code: `CLAUDE.md` for commands, `docs/architecture.md` for modules or schema, `docs/decisions.md` for any decision, `docs/results-log.md` for every real run.
-- Log AI assistance in `docs/ai-usage.md`.
 - Small commits, one branch per person or task, merge through pull requests.
 
 ## Do not

@@ -33,4 +33,3 @@ python -m pytest
 - `docs/decisions.md`: decisions and their reasons.
 - `docs/results-log.md`: every real run, with its command and measured numbers.
 - `docs/report-outline.md`: outline of the written report.
-- `docs/ai-usage.md`: how AI assistance was used.
