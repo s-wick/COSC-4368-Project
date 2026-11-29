@@ -1,0 +1,6 @@
+#!/bin/sh
+# Remove AI attribution lines from commit messages (team rule, see CLAUDE.md).
+# Enable once per clone: git config core.hooksPath .githooks
+tmp="$1.tmp"
+grep -iv -e '^co-authored-by:' -e 'generated with \[claude code\]' "$1" > "$tmp"
+mv "$tmp" "$1"

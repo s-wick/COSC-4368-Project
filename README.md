@@ -15,6 +15,7 @@ Research question: does DistilBERT beat the baseline, by how much, and at what c
 python -m venv .venv
 .venv\Scripts\activate            # Windows; on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+git config core.hooksPath .githooks
 python -m pytest
 ```
 

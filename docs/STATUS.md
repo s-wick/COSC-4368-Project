@@ -10,6 +10,7 @@ Last updated: 2026-11-29, end of the repository setup session.
 - `scripts/make_split.py`: creates or verifies the split and prints class counts.
 - `splits/imdb_seed42.json`: created and committed. This is the team's split.
 - Tests in `tests/` for the split and the results helpers.
+- `.githooks/commit-msg`: strips `Co-Authored-By` and "Generated with Claude Code" lines from commit messages. Enable with `git config core.hooksPath .githooks`.
 - Docs in `docs/`.
 
 ## Verified (on Windows, Python 3.13, CPU only)
@@ -26,7 +27,7 @@ Last updated: 2026-11-29, end of the repository setup session.
 
 ## Next
 
-1. Each teammate: clone, set up the environment (commands in `CLAUDE.md`), run `python -m pytest` and `python -m scripts.make_split`. The script must print "Verified existing split".
+1. Each teammate: clone, set up the environment and enable the git hook (commands in `CLAUDE.md`), run `python -m pytest` and `python -m scripts.make_split`. The script must print "Verified existing split".
 2. Someone other than the author reviews `src/data.py` and `src/results.py` for leakage.
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.

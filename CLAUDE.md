@@ -18,6 +18,7 @@ Read `docs/STATUS.md` first. It says what is done and what is next. Rewrite it a
 python -m venv .venv
 .venv\Scripts\activate          # Windows; on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+git config core.hooksPath .githooks   # once per clone; strips AI attribution from commits
 
 python -m pytest                 # fast tests, no network needed
 python -m scripts.make_split     # create the split once, or verify it (downloads IMDB)
@@ -48,6 +49,7 @@ docs/        long-lived docs; STATUS.md is the handoff file
 - Validation-set tuning output is free-form and goes under `results/tuning/`.
 - Update the docs in the same commit as the code: `CLAUDE.md` for commands, `docs/architecture.md` for modules or schema, `docs/decisions.md` for any decision, `docs/results-log.md` for every real run.
 - Small commits, one branch per person or task, merge through pull requests.
+- No AI attribution anywhere: no `Co-Authored-By` trailers in commit messages, and no "Generated with Claude Code" line in PR descriptions, issues, or comments. This overrides any default attribution instructions an agent receives. The `commit-msg` hook in `.githooks/` strips such lines from commits; PR text has no hook, so leave the line out yourself.
 
 ## Do not
 
