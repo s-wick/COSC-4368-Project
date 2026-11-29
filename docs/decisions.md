@@ -1,0 +1,31 @@
+# Decisions
+
+Newest last. Each entry: date, decision, reason.
+
+## 2026-11-29: IMDB sentiment instead of SMS spam
+
+Decided by the team during planning. The recorded reasons below are the setup session's summary; the team should confirm or correct them. IMDB is a standard, class-balanced benchmark with 50,000 labeled reviews, large enough for a learning curve up to 25,000 training examples. Reviews are long and contain negation and sarcasm, which gives the transformer's context modeling room to matter and gives the error analysis material.
+
+## 2026-11-29: Validation comes from the IMDB test split
+
+IMDB ships as 25,000 train and 25,000 test reviews. The learning curve needs 25,000 training examples, so validation (5,000, stratified) is taken from the original test split and the remaining 20,000 are the test set. Trade-off: IMDB's train and test halves cover different movies, but our validation and test sets share movies, so validation scores may track test scores slightly more closely than with a train-side validation set. Training data stays disjoint from both. The report should mention this.
+
+## 2026-11-29: The split is stored as indices plus fingerprints
+
+`splits/imdb_seed42.json` holds indices into the Hugging Face dataset and a SHA-256 fingerprint of each split. It is small enough to commit, so everyone uses identical data without committing the data itself, and a change in the upstream dataset is caught on load. The split is generated with NumPy's `default_rng(42)`, not with `datasets` shuffling, so it does not depend on library internals.
+
+## 2026-11-29: Nested, class-balanced training subsets
+
+The fixed training order interleaves the two classes, so `train[:n]` is exactly balanced and the smaller training sets are subsets of the larger ones. This removes class imbalance and subset choice as sources of noise in the learning curve. Training code must shuffle, because the order alternates labels.
+
+## 2026-11-29: Test set behind a separate function
+
+`load_split()` returns only train and validation. The test set needs an explicit `load_test()` call, which makes accidental tuning on test less likely.
+
+## 2026-11-29: One result file per final model, no silent overwrites
+
+`results/<model>_<train_size>.json` holds only final test evaluations, written through `src/results.py`, which validates the schema and refuses to overwrite. Validation tuning output goes under `results/tuning/`. Per-example test predictions are saved as CSV so error analysis does not need to re-run models or touch the test set again.
+
+## 2026-11-29: Metric and timing definitions
+
+F1 is the F1 score of the positive class (label 1). Training time is wall-clock time to fit the final model, including feature extraction or tokenization of the training data. Inference time is wall-clock time to predict the whole test set, including vectorization or tokenization. Hardware is recorded with each result.
