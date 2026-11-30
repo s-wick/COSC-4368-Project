@@ -33,3 +33,15 @@ The split is disjoint by index, but IMDB itself contains repeated review texts. 
 ## 2026-11-29: Metric and timing definitions
 
 F1 is the F1 score of the positive class (label 1). Training time is wall-clock time to fit the final model, including feature extraction or tokenization of the training data. Inference time is wall-clock time to predict the whole test set, including vectorization or tokenization. Hardware is recorded with each result.
+
+## 2026-11-29: DistilBERT run mechanics (role B)
+
+- Training time starts after the pretrained weights are loaded from disk. It covers tokenizing the training data and `Trainer.train()`, as in the metric definitions above. Final runs do no validation passes during training, so the training time is only training.
+- The number of epochs for a final run is chosen from the tuning runs' per-epoch validation scores. Final runs train for that fixed number of epochs and keep the last epoch's model. No early stopping, no best-checkpoint selection.
+- Checkpoints are written every epoch with model weights only (`save_only_model`), not optimizer state. An interrupted final run is restarted from scratch rather than resumed, because a resumed run would not have a valid training time.
+- Tokenization is not cached between runs, so a repeated run is not timed faster than the first.
+- GPU runs use fp16. The smoke test and CPU timing use fp32.
+
+## 2026-11-29: DistilBERT inference is also timed on CPU
+
+Agreed by the DistilBERT owner (role B); the team may revisit. The baseline runs on CPU and DistilBERT on GPU, so the main timings compare different hardware. With `--cpu-timing`, a final DistilBERT run also predicts the whole test set on CPU with the same model and records only the time, the device, and the share of predictions that match the GPU run, in `results/timing/distilbert_<n>_cpu.json`. No metrics are computed from that pass, so the test set is still evaluated once. Training time on CPU is not measured.

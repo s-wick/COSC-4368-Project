@@ -7,9 +7,11 @@
 | `src/data.py` | Loads IMDB from Hugging Face, creates and verifies the shared split, returns train/val (`load_split`) and test (`load_test`) as `datasets.Dataset` objects with columns `text` and `label` (0 = negative, 1 = positive). |
 | `src/results.py` | Results schema, `compute_metrics`, writing and reading result JSON files and per-example prediction CSVs. |
 | `scripts/make_split.py` | Creates `splits/imdb_seed42.json` once, or verifies it, and prints class counts. |
-| `tests/` | Fast tests for the split logic and the results helpers. No network or GPU. |
+| `src/distilbert.py` | Fine-tunes `distilbert-base-uncased` with the Hugging Face `Trainer`. `Config` holds the hyperparameters and mode (tuning, `final`, `smoke`); `run(cfg)` does one run. Tuning writes `results/tuning/distilbert_<run>.json` (validation metrics per epoch); final writes the result file and prediction CSV through `src/results.py`, and with `cpu_timing` also `results/timing/distilbert_<n>_cpu.json`. |
+| `scripts/train_distilbert.py` | Command line for `src/distilbert.py`. |
+| `tests/` | Fast tests for the split logic, the results helpers, and the DistilBERT plumbing (training and prediction faked). No network or GPU. |
 
-Planned (not written yet): a baseline training script, a DistilBERT training script with a smoke-test mode, and an error-analysis script or notebook.
+Planned (not written yet): a baseline training script, a DistilBERT GPU launcher notebook, and an error-analysis script or notebook.
 
 ## Data flow
 

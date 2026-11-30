@@ -24,10 +24,12 @@ python -m pytest                 # fast tests, no network needed
 python -m scripts.make_split     # create the split once, or verify it (downloads IMDB)
 ```
 
-Experiment entry points are not written yet. Add their exact commands here when they exist:
+Experiment entry points. Add exact commands here as they are written:
 - Baseline: TODO (`scripts/` entry point, CPU)
-- DistilBERT smoke test (64 examples, 1 epoch, CPU): TODO
-- DistilBERT full run (GPU, checkpoint every epoch to a configurable output dir): TODO
+- DistilBERT smoke test (64 examples, 1 epoch, CPU, writes no result files): `python -m scripts.train_distilbert --smoke`
+- DistilBERT tuning run (validation only, writes `results/tuning/`): `python -m scripts.train_distilbert --train-size 2000 --lr 3e-5 --batch-size 16 --epochs 2 --output-dir <checkpoint dir>`
+- DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir> --cpu-timing`
+  (`--cpu-timing` also times test inference on CPU and writes `results/timing/`; `python -m scripts.train_distilbert -h` lists all options)
 - Error analysis: TODO
 
 ## Layout
