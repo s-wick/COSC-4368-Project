@@ -38,7 +38,7 @@ Last updated: 2026-11-29, end of the role A (baseline) session, branch `role-a-b
 2. Someone other than the author reviews `src/data.py` and `src/results.py` for leakage.
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.
-   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) done; the notebook has not been run on Colab yet. Next: push the branch (Colab clones it), run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs with `--cpu-timing`.
+   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main` and has not been run on Colab yet. Next: run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs (`--cpu-timing` on the 25,000 run).
    - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
 5. Add each new command to `CLAUDE.md`.
