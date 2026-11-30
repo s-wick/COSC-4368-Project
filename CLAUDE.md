@@ -30,6 +30,7 @@ Experiment entry points. Add exact commands here as they are written:
 - DistilBERT tuning run (validation only, writes `results/tuning/`): `python -m scripts.train_distilbert --train-size 2000 --lr 3e-5 --batch-size 16 --epochs 2 --output-dir <checkpoint dir>`
 - DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir> --cpu-timing`
   (`--cpu-timing` also times test inference on CPU and writes `results/timing/`; `python -m scripts.train_distilbert -h` lists all options)
+- DistilBERT on Colab: open `notebooks/distilbert_gpu.ipynb` (T4 GPU); it clones the repo, runs the commands above, and writes results to Google Drive
 - Error analysis: TODO
 
 ## Layout
@@ -38,7 +39,7 @@ Experiment entry points. Add exact commands here as they are written:
 src/         modules: data.py (loading, split), results.py (schema, result and prediction files)
 scripts/     entry points, run as `python -m scripts.<name>`
 tests/       fast tests (pytest), no network or GPU
-notebooks/   only thin GPU launchers that call into src/ (none yet)
+notebooks/   only thin GPU launchers that call into src/ (distilbert_gpu.ipynb: Colab)
 splits/      the committed split definition
 results/     result JSON files; results/predictions/ per-example test predictions (CSV)
 docs/        long-lived docs; STATUS.md is the handoff file

@@ -9,9 +9,10 @@
 | `scripts/make_split.py` | Creates `splits/imdb_seed42.json` once, or verifies it, and prints class counts. |
 | `src/distilbert.py` | Fine-tunes `distilbert-base-uncased` with the Hugging Face `Trainer`. `Config` holds the hyperparameters and mode (tuning, `final`, `smoke`); `run(cfg)` does one run. Tuning writes `results/tuning/distilbert_<run>.json` (validation metrics per epoch); final writes the result file and prediction CSV through `src/results.py`, and with `cpu_timing` also `results/timing/distilbert_<n>_cpu.json`. |
 | `scripts/train_distilbert.py` | Command line for `src/distilbert.py`. |
+| `notebooks/distilbert_gpu.ipynb` | Colab launcher: clones the repo, installs, checks the split, runs smoke, tuning and final runs through `scripts/train_distilbert.py`, results and final checkpoints on Google Drive. No model logic. |
 | `tests/` | Fast tests for the split logic, the results helpers, and the DistilBERT plumbing (training and prediction faked). No network or GPU. |
 
-Planned (not written yet): a baseline training script, a DistilBERT GPU launcher notebook, and an error-analysis script or notebook.
+Planned (not written yet): a baseline training script and an error-analysis script or notebook.
 
 ## Data flow
 

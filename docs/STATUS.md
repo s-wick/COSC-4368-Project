@@ -39,7 +39,7 @@ Last updated: 2026-11-29, after the DistilBERT script session (role B, branch `g
 2. Someone other than the author reviews `src/data.py` and `src/results.py` for leakage.
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.
-   - B (DistilBERT): script done. Next: thin Colab launcher in `notebooks/` (GPU: Colab T4), validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs with `--cpu-timing`.
+   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) done; the notebook has not been run on Colab yet. Next: push the branch (Colab clones it), run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs with `--cpu-timing`.
    - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
 4. Add each new command to `CLAUDE.md`.
@@ -50,6 +50,7 @@ Last updated: 2026-11-29, after the DistilBERT script session (role B, branch `g
 - IMDB has duplicate reviews across splits (97 texts shared by train and test). Kept on purpose; see `docs/decisions.md`.
 - The training order alternates labels; any custom training loop must shuffle.
 - DistilBERT hyperparameters beyond the starting point are not decided (tuning not run yet).
+- CPU timing on Colab is not the same machine as the baseline's CPU timing. Roles A and B must agree where both are timed for a same-hardware comparison.
 - `requirements.txt` was pinned on Python 3.13; it also installs cleanly on 3.12. Colab's Python version still needs a check.
 - The reason for choosing IMDB over SMS spam in `docs/decisions.md` needs confirmation by the team.
 - On Windows, Hugging Face prints a symlink warning (caching still works) and a warning about unauthenticated requests. Both are harmless.
