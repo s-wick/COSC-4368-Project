@@ -1,11 +1,11 @@
 # Status
 
-Last updated: 2026-11-29, after the DistilBERT script session (role B, branch `grace/yogert`).
+Last updated: 2026-11-29, end of the role A (baseline) session, branch `role-a-baseline` (not merged yet).
 
 ## Done
 
 - Repository structure, `CLAUDE.md`, `README.md`, `.gitignore`, `pyproject.toml` (pytest config), pinned `requirements.txt`.
-- `src/data.py`: split logic (`make_split_indices`), creation and verification of the split file, `load_split(train_size)` for train and validation, `load_test()` for test.
+- `src/data.py`: split logic, creation and verification of the split file, `load_split(train_size)` for train and validation, `load_test()` for test.
 - `src/results.py`: results schema, `compute_metrics`, `make_result`, `write_result` and `read_result`, `write_predictions` and `read_predictions`.
 - `scripts/make_split.py`: creates or verifies the split and prints class counts.
 - `splits/imdb_seed42.json`: created and committed. This is the team's split.
@@ -15,12 +15,11 @@ Last updated: 2026-11-29, after the DistilBERT script session (role B, branch `g
 - `src/distilbert.py` + `scripts/train_distilbert.py`: DistilBERT tuning, final and smoke modes, checkpoint every epoch, optional CPU timing of test inference. Commands in `CLAUDE.md`, mechanics in `docs/decisions.md`.
 - `tests/test_distilbert.py`: plumbing tests with training faked (tuning never loads test, final writes result + predictions once, bad argument combinations).
 
-## Verified (on Windows, Python 3.13, CPU only)
+## Verified
 
-- `pip install -r requirements.txt` in a fresh `.venv` installs cleanly, and `pip check` reports no conflicts.
-- `python -m pytest`: 18 passed.
-- `python -m scripts.make_split` created the split, and a second run verified it against the fingerprints. Class counts: train 12,500 / 12,500, validation 2,500 / 2,500, test 10,000 / 10,000, and every learning-curve subset (500, 2,000, 10,000, 25,000) is exactly balanced.
-- Exact-text overlap between splits was measured. It comes from duplicate reviews in IMDB itself (see `docs/decisions.md`).
+- `python -m pytest`: 21 passed.
+- Each baseline predictions file has 20,000 rows; `read_all_results()` reads all four result files; re-running `final` for an existing size refuses before loading the test set.
+- Baseline test accuracy rises with training size (0.8083, 0.8595, 0.8944, 0.9070).
 
 ## Verified (role B, Windows, Python 3.12, CPU only)
 
@@ -42,10 +41,12 @@ Last updated: 2026-11-29, after the DistilBERT script session (role B, branch `g
    - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) done; the notebook has not been run on Colab yet. Next: push the branch (Colab clones it), run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs with `--cpu-timing`.
    - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
-4. Add each new command to `CLAUDE.md`.
+5. Add each new command to `CLAUDE.md`.
 
 ## Known problems and open questions
 
+- Baseline grid edges: see `docs/decisions.md` ("Baseline grid not extended"). The best `C` at 10,000 and the best n-gram range at 10,000 and 25,000 are at the grid edge; the differences are about 0.002 validation accuracy.
+- Baseline inference time is dominated by vectorizing the 20,000 test reviews. It stays near 9 to 15 s across sizes.
 - Validation and test share movies (see `docs/decisions.md`). Mention it in the report.
 - IMDB has duplicate reviews across splits (97 texts shared by train and test). Kept on purpose; see `docs/decisions.md`.
 - The training order alternates labels; any custom training loop must shuffle.

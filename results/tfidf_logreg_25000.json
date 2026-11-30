@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "model": "tfidf_logreg",
+  "train_size": 25000,
+  "accuracy": 0.90695,
+  "f1": 0.9070568845827298,
+  "train_time_sec": 35.01655430000392,
+  "inference_time_sec": 15.152324299997417,
+  "n_eval": 20000,
+  "hyperparameters": {
+    "C": 10,
+    "ngram_range": [
+      1,
+      3
+    ],
+    "min_df": 2,
+    "sublinear_tf": true,
+    "max_iter": 1000
+  },
+  "device": "cpu",
+  "seed": 42,
+  "created_at": "2026-11-29T23:10:56+00:00",
+  "git_commit": "bbd37b2",
+  "notes": ""
+}

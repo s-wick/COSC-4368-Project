@@ -36,7 +36,7 @@ Experiment entry points. Add exact commands here as they are written:
 ## Layout
 
 ```
-src/         modules: data.py (loading, split), results.py (schema, result and prediction files)
+src/         modules: data.py (loading, split), results.py (schema, result and prediction files), baseline.py (TF-IDF + logistic regression)
 scripts/     entry points, run as `python -m scripts.<name>`
 tests/       fast tests (pytest), no network or GPU
 notebooks/   only thin GPU launchers that call into src/ (distilbert_gpu.ipynb: Colab)
