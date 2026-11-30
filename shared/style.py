@@ -1,5 +1,6 @@
 # figures/style.py
 import matplotlib.pyplot as plt
+import os
 
 # One color per model. Used in every plot and slide.
 COLORS = {
@@ -40,5 +41,6 @@ def apply_style():
 
 def save(fig, name):
     """Save as PDF into figures/ (paper) and PNG (slides)."""
+    os.makedirs(os.path.dirname(name) or ".", exist_ok=True)
     fig.savefig(f"{name}.pdf")
     fig.savefig(f"{name}.png", dpi=200)
