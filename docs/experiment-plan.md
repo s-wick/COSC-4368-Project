@@ -44,4 +44,4 @@ Each final evaluation writes `results/<model>_<train_size>.json` and `results/pr
 ## Open questions
 
 - DistilBERT hyperparameters beyond the starting point, and whether small training sizes need more epochs.
-- Whether DistilBERT timing should also be measured on CPU for a same-hardware comparison.
+- ~~Whether DistilBERT timing should also be measured on CPU for a same-hardware comparison.~~ Yes, test inference only (see `docs/decisions.md`).

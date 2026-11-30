@@ -34,11 +34,14 @@ The split is disjoint by index, but IMDB itself contains repeated review texts. 
 
 F1 is the F1 score of the positive class (label 1). Training time is wall-clock time to fit the final model, including feature extraction or tokenization of the training data. Inference time is wall-clock time to predict the whole test set, including vectorization or tokenization. Hardware is recorded with each result.
 
-## 2026-11-29: Baseline configuration and selection rule
+## 2026-11-29: DistilBERT run mechanics (role B)
 
-TF-IDF + logistic regression, tuned separately at each training size on validation only. Grid: `C` in {0.01, 0.1, 1, 10, 100} x `ngram_range` in {(1,1), (1,2), (1,3)}, as proposed in `docs/experiment-plan.md`. Selection: highest validation accuracy; a tie goes to the earlier grid entry (smaller n-gram range, then smaller `C`). Fixed, not tuned: `min_df=2` (bounds the trigram vocabulary), `sublinear_tf=True`, `max_iter=1000`; everything else is the scikit-learn default (lowercasing, default tokenizer, no stop-word removal). Tuning fits the vectorizer on the training subset only. The reported training time is a separate fresh fit with the chosen settings, so it does not include tuning time.
+- Training time starts after the pretrained weights are loaded from disk. It covers tokenizing the training data and `Trainer.train()`, as in the metric definitions above. Final runs do no validation passes during training, so the training time is only training.
+- The number of epochs for a final run is chosen from the tuning runs' per-epoch validation scores. Final runs train for that fixed number of epochs and keep the last epoch's model. No early stopping, no best-checkpoint selection.
+- Checkpoints are written every epoch with model weights only (`save_only_model`), not optimizer state. An interrupted final run is restarted from scratch rather than resumed, because a resumed run would not have a valid training time.
+- Tokenization is not cached between runs, so a repeated run is not timed faster than the first.
+- GPU runs use fp16. The smoke test and CPU timing use fp32.
 
-## 2026-11-29: Baseline grid not extended
+## 2026-11-29: DistilBERT inference is also timed on CPU
 
-At train size 10,000 the best `C` (100) is the top of the grid, and at 10,000 and 25,000 the best n-gram range (1,3) is the top. We did not extend the grid: neighbouring cells differ by at most about 0.002 validation accuracy (about 10 of 5,000 reviews), and at 25,000 `C=10` and `C=100` tie. The grids are in `results/tuning/`.
-
+Agreed by the DistilBERT owner (role B); the team may revisit. The baseline runs on CPU and DistilBERT on GPU, so the main timings compare different hardware. With `--cpu-timing`, a final DistilBERT run also predicts the whole test set on CPU with the same model and records only the time, the device, and the share of predictions that match the GPU run, in `results/timing/distilbert_<n>_cpu.json`. No metrics are computed from that pass, so the test set is still evaluated once. Training time on CPU is not measured.
