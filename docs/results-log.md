@@ -185,3 +185,50 @@ DistilBERT tuning runs (role B), 2026-11-30. Validation only, no test set. All o
 - Train time: 246.2 s
 - Result file: results/tuning/distilbert_tune_10000_lr3e-05_bs16_ep3_20261130T202432Z.json
 - Notes: 
+
+
+DistilBERT final runs (role B), 2026-11-30. One run per size, test set evaluated once each, settings from `docs/decisions.md` (2026-11-30, DistilBERT hyperparameters for the final runs). Colab (`cuda: Tesla T4`, Python 3.13, fp16), launched from the Final runs cell of `notebooks/distilbert_gpu.ipynb` at commit 2a0bca5. Fixed for all runs: `distilbert-base-uncased`, max_len 256, warmup_ratio 0.1, weight_decay 0.01, seed 42. Train time covers tokenizing the training data and `Trainer.train()` with no validation passes; it includes saving a checkpoint to Google Drive after every epoch. Inference time is GPU prediction on the 20,000 test reviews, including tokenization. Checkpoints stay on Drive under `cosc4368_distilbert/checkpoints/`. Prediction CSVs: `results/predictions/distilbert_<n>.csv`.
+
+## 2026-11-30: distilbert, train_size 500
+- Who / branch / commit: role B / main (Colab) / 2a0bca5
+- Command: `python -m scripts.train_distilbert --final --train-size 500 --lr 3e-5 --batch-size 16 --epochs 5 --output-dir <Drive checkpoints dir> --results-dir <Drive results dir>`
+- Device: cuda: Tesla T4
+- Hyperparameters: lr 3e-5, batch_size 16, epochs 5; fixed as above
+- Validation: accuracy 0.8682, F1 0.8680 (tuning run results/tuning/distilbert_tune_500_lr3e-05_bs16_ep5_20261130T195230Z.json)
+- Test: accuracy 0.8709, F1 0.8711
+- Train time: 27.34 s; inference time: 50.09 s for 20000 examples
+- Result file: results/distilbert_500.json
+- Notes: 
+
+## 2026-11-30: distilbert, train_size 2000
+- Who / branch / commit: role B / main (Colab) / 2a0bca5
+- Command: `python -m scripts.train_distilbert --final --train-size 2000 --lr 3e-5 --batch-size 16 --epochs 2 --output-dir <Drive checkpoints dir> --results-dir <Drive results dir>`
+- Device: cuda: Tesla T4
+- Hyperparameters: lr 3e-5, batch_size 16, epochs 2; fixed as above
+- Validation: accuracy 0.8848, F1 0.8866 (tuning run results/tuning/distilbert_tune_2000_lr3e-05_bs16_ep2_20261130T194029Z.json)
+- Test: accuracy 0.8818, F1 0.8839
+- Train time: 28.65 s; inference time: 50.76 s for 20000 examples
+- Result file: results/distilbert_2000.json
+- Notes: 
+
+## 2026-11-30: distilbert, train_size 10000
+- Who / branch / commit: role B / main (Colab) / 2a0bca5
+- Command: `python -m scripts.train_distilbert --final --train-size 10000 --lr 3e-5 --batch-size 16 --epochs 3 --output-dir <Drive checkpoints dir> --results-dir <Drive results dir>`
+- Device: cuda: Tesla T4
+- Hyperparameters: lr 3e-5, batch_size 16, epochs 3; fixed as above
+- Validation: accuracy 0.9062, F1 0.9062 (tuning run results/tuning/distilbert_tune_10000_lr3e-05_bs16_ep3_20261130T202432Z.json)
+- Test: accuracy 0.9044, F1 0.9046
+- Train time: 218.57 s; inference time: 57.99 s for 20000 examples
+- Result file: results/distilbert_10000.json
+- Notes: 
+
+## 2026-11-30: distilbert, train_size 25000
+- Who / branch / commit: role B / main (Colab) / 2a0bca5
+- Command: `python -m scripts.train_distilbert --final --train-size 25000 --lr 3e-5 --batch-size 16 --epochs 3 --output-dir <Drive checkpoints dir> --results-dir <Drive results dir>`
+- Device: cuda: Tesla T4
+- Hyperparameters: lr 3e-5, batch_size 16, epochs 3; fixed as above
+- Validation: accuracy 0.9124, F1 0.9124 (tuning run results/tuning/distilbert_tune_25000_lr3e-05_bs16_ep3_20261130T195557Z.json)
+- Test: accuracy 0.9139, F1 0.9143
+- Train time: 536.58 s; inference time: 59.50 s for 20000 examples
+- Result file: results/distilbert_25000.json
+- Notes: 

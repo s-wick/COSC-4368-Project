@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "model": "distilbert",
+  "train_size": 2000,
+  "accuracy": 0.8818,
+  "f1": 0.8838671644723914,
+  "train_time_sec": 28.64618262199997,
+  "inference_time_sec": 50.76310735400011,
+  "n_eval": 20000,
+  "hyperparameters": {
+    "model_name": "distilbert-base-uncased",
+    "learning_rate": 3e-05,
+    "batch_size": 16,
+    "epochs": 2,
+    "max_len": 256,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "device": "cuda: Tesla T4",
+  "seed": 42,
+  "created_at": "2026-11-30T21:08:57+00:00",
+  "git_commit": "2a0bca5",
+  "notes": "checkpoints: /content/drive/MyDrive/cosc4368_distilbert/checkpoints/final_2000_lr3e-05_bs16_ep2_20261130T210712Z"
+}
