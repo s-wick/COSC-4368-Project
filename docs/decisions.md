@@ -44,11 +44,32 @@ F1 is the F1 score of the positive class (label 1). Training time is wall-clock 
 
 ## 2026-11-29: DistilBERT inference is also timed on CPU
 
+Superseded by "No same-hardware inference timing" (2026-11-30, below).
+
 Agreed by the DistilBERT owner (role B); the team may revisit. The baseline runs on CPU and DistilBERT on GPU, so the main timings compare different hardware. With `--cpu-timing`, a final DistilBERT run also predicts the whole test set on CPU with the same model and records only the time, the device, and the share of predictions that match the GPU run, in `results/timing/distilbert_<n>_cpu.json`. No metrics are computed from that pass, so the test set is still evaluated once. Training time on CPU is not measured.
 
 ## 2026-11-30: DistilBERT CPU timing runs on the baseline's machine
 
+Superseded by "No same-hardware inference timing" (2026-11-30, below).
+
 Decided by the DistilBERT owner (role B); can be changed later. This refines the previous entry. The baseline was timed on role A's CPU, so DistilBERT's CPU inference timing is done on that same machine rather than on Colab: `scripts/time_distilbert_cpu.py` loads the 25,000 final run's last checkpoint and times prediction on the whole test set, timing only, writing `results/timing/distilbert_25000_cpu.json`. Only one training size is timed, because inference cost does not depend on training size. The in-run `--cpu-timing` flag stays available if the team switches to timing both models on Colab instead. The baseline result files record the device only as `cpu`, so the CPU model of role A's machine should be noted in `docs/results-log.md` for both timings.
+
+## 2026-11-30: No same-hardware inference timing; report timings as measured
+
+Decided by the group leader. This supersedes the two entries above ("DistilBERT inference is also timed on CPU" and "DistilBERT CPU timing runs on the baseline's machine"). No same-hardware CPU timing of DistilBERT will be run, and `results/timing/` stays empty. The report uses the timings already in the result files and states the hardware of each: TF-IDF + logistic regression on a CPU (role A's machine, Windows), DistilBERT on a Colab Tesla T4 GPU with fp16.
+
+Why a same-hardware comparison is not needed:
+- Each model is timed on the hardware it would normally be run on. The question for the report is the practical cost of each approach, and that is what these timings measure. DistilBERT is fine-tuned on a GPU; a CPU-only fine-tuning run would not be a realistic setup.
+- A CPU pass could only make DistilBERT's inference look slower than the recorded GPU time (a T4 is far faster than a CPU for transformer inference, and the GPU runs use fp16 while the CPU would use fp32). It would add one number, not change any conclusion. It was not measured, so the report does not give a size for it.
+- Training time on CPU was never going to be measured, so a same-hardware comparison would have covered inference only, at one training size.
+- It needed role B's 25,000 checkpoint (about 260 MB, not in git because `*.safetensors` is ignored) moved by hand to role A's machine.
+
+What the report must say:
+- The timings come from different hardware (CPU for the baseline, T4 GPU for DistilBERT), so they show the practical cost of each setup, not a like-for-like speed comparison of the two models.
+- Name the hardware for each model. The baseline result files only record `cpu`; the CPU model of role A's machine is not recorded in them, so state it in the report only if someone takes it from that machine.
+- DistilBERT's GPU inference time varied from 50.1 s to 59.5 s across the four final runs (see `docs/STATUS.md`); treat small differences as run-to-run variation.
+
+Code left in place, unused: `--cpu-timing` in `scripts/train_distilbert.py` (the notebook's `CPU_TIMING_SIZES` stays empty), `scripts/time_distilbert_cpu.py`, and `time_cpu_from_checkpoint` in `src/distilbert.py`. They can be removed in a later cleanup if the team wants.
 
 ## 2026-11-30: Remove torchaudio and torchvision on Colab
 
