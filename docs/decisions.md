@@ -53,3 +53,20 @@ Decided by the DistilBERT owner (role B); can be changed later. This refines the
 ## 2026-11-30: Remove torchaudio and torchvision on Colab
 
 Decided by the DistilBERT owner (role B). On Colab, `pip install -r requirements.txt` replaces Colab's torch with the pinned `torch==2.15.0` (CUDA 13.2) but leaves Colab's preinstalled `torchaudio` (CUDA 13.0) in place. `transformers` imports `torchaudio` automatically when it is installed, and the CUDA mismatch made `from transformers import Trainer` fail, so the first Colab attempt's smoke test and all 6 tuning runs crashed before writing any files. The notebook now uninstalls `torchaudio` and `torchvision` after installing the requirements; the project uses neither. We keep the pinned torch rather than Colab's own build so every machine runs the same versions. pip also warns that Colab packages (`google-colab`, `cudf`, `numba`) want older pandas and numpy; those packages are not used by our runs.
+
+## 2026-11-30: DistilBERT hyperparameters for the final runs
+
+Decided by the DistilBERT owner (role B) from validation scores only; the test set was not used. Runs and per-epoch numbers are in `docs/results-log.md` (2026-11-30).
+
+| train size | lr | batch | epochs | validation accuracy / F1 (tuning run of exactly that length) |
+|---|---|---|---|---|
+| 500 | 3e-5 | 16 | 5 | 0.8682 / 0.8680 |
+| 2,000 | 3e-5 | 16 | 2 | 0.8848 / 0.8866 |
+| 10,000 | 3e-5 | 16 | 3 | 0.9062 / 0.9062 |
+| 25,000 | 3e-5 | 16 | 3 | 0.9124 / 0.9124 |
+
+Fixed for all sizes: max_len 256, warmup_ratio 0.1, weight_decay 0.01, seed 42, fp16 on GPU.
+
+- Learning rate and batch size come from a 3 x 2 grid (lr 2e-5, 3e-5, 5e-5; batch 16, 32) at 2,000 examples, 2 epochs. lr 3e-5 with batch 16 was best on both metrics (0.8848 / 0.8866), but lr 5e-5 with batch 16 or 32 reached 0.8846, a difference far below validation noise (about +/-0.005 standard error on 5,000 reviews). Batch 16 beat batch 32 at every learning rate, which fits the small training set: batch 32 halves the number of updates. The same lr and batch are used at every size so only the number of epochs varies; the grid was not repeated at 500, 10,000 or 25,000.
+- Epochs per size were checked with longer runs at lr 3e-5, batch 16. A 10-epoch run at 500 levelled off near 0.86 from epoch 6 and ended at 0.8624, no better than the 5-epoch run (0.8682). A 4-epoch run at 2,000 ended at 0.8834, no better than the 2-epoch run (0.8848). At 10,000 and 25,000 a 3-epoch run was still rising at epoch 3 (by 0.0078 and 0.0016). Because the learning rate decays to zero at the end of every run, a last-epoch rise is partly the schedule, and at the two sizes where a longer run was tried it did not help, so we did not test 4 epochs at 10,000 or 25,000.
+- Every chosen setting has a tuning run of exactly that length, so no extra confirmation runs were needed. This matters because epoch k of a longer run is not the same model as a k-epoch run.
