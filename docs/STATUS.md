@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-11-30, end of the role B session: DistilBERT tuning done on Colab, final settings chosen (branch `grace/distilbert-tuning`).
+Last updated: 2026-11-30, end of the role B session: DistilBERT final runs done (branch `grace/distilbert-final`).
 
 ## Done
 
@@ -17,6 +17,7 @@ Last updated: 2026-11-30, end of the role B session: DistilBERT tuning done on C
 - `scripts/time_distilbert_cpu.py` (PR #10): CPU timing of a final DistilBERT checkpoint on the baseline's machine.
 - Colab fix (PR #11): the notebook removes Colab's `torchaudio`/`torchvision`, whose CUDA build clashed with the pinned torch.
 - DistilBERT tuning, validation only, 11 runs on a Colab T4: files in `results/tuning/distilbert_tune_*.json`, logged in `docs/results-log.md`. Final settings in `docs/decisions.md` and in the notebook's `FINAL` cell: lr 3e-5, batch 16 at every size; epochs 5 / 2 / 3 / 3 for 500 / 2,000 / 10,000 / 25,000.
+- DistilBERT final runs, test set once per size (Colab T4, commit 2a0bca5): `results/distilbert_<n>.json` and `results/predictions/distilbert_<n>.csv` for 500, 2,000, 10,000 and 25,000, logged in `docs/results-log.md`. Test accuracy 0.8709, 0.8818, 0.9044, 0.9139.
 
 ## Verified
 
@@ -29,9 +30,14 @@ Last updated: 2026-11-30, end of the role B session: DistilBERT tuning done on C
 - Fresh `.venv` on Python 3.12 (3.13 not installed): requirements install, `pip check` clean, `python -m pytest` 27 passed, `make_split` verified the split.
 - `python -m scripts.train_distilbert --smoke` runs end to end on CPU (downloads the model, trains 64 examples for 1 epoch, scores 64 validation examples, saves a checkpoint). `predict()` and the CPU-timing path were exercised on 64 validation examples (not test); GPU-path and CPU-path predictions agreed. These were pipeline checks, not experiment runs, so they are not in `docs/results-log.md`.
 
+## Verified (role B, DistilBERT runs)
+
+- Each DistilBERT result file passes `read_result`, each prediction file has 20,000 rows, and accuracy recomputed from each CSV matches its result file.
+- DistilBERT test accuracy rises with training size (0.8709, 0.8818, 0.9044, 0.9139).
+
 ## Not verified yet
 
-- No DistilBERT final run exists yet. `--final` has only been tested with faked training and prediction; the CUDA (fp16) training path is verified by the tuning runs.
+- DistilBERT CPU inference timing (`scripts/time_distilbert_cpu.py`) has only been tested with faked prediction; it has not run on a real checkpoint.
 - No one other than the author has reviewed `src/data.py` and `src/results.py` for train/test leakage.
 
 ## Next
@@ -40,7 +46,7 @@ Last updated: 2026-11-30, end of the role B session: DistilBERT tuning done on C
 2. Someone other than the author reviews `src/data.py` and `src/results.py` for leakage.
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.
-   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main`. Tuning is done and the settings are recorded. Next: after `grace/distilbert-tuning` is merged, run the notebook's Final runs cell on a T4 (4 sizes, test set once each; about 3.4 GB of checkpoints on Drive), copy the result and prediction files from Drive into `results/` (never the checkpoints), log each run in `docs/results-log.md`; then CPU timing of the 25,000 model on role A's machine with `scripts/time_distilbert_cpu.py`.
+   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main`. Tuning and the 4 final runs are done and logged. Next: CPU timing of the 25,000 model on role A's machine with `scripts/time_distilbert_cpu.py` (copy the checkpoint folder `final_25000_lr3e-05_bs16_ep3_20261130T211402Z` from Drive, about 260 MB per epoch saved, so roughly 780 MB with all 3; only the last is used). Role C can now use `results/predictions/distilbert_<n>.csv` for DistilBERT error analysis.
    - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
 5. Add each new command to `CLAUDE.md`.
@@ -54,6 +60,8 @@ Last updated: 2026-11-30, end of the role B session: DistilBERT tuning done on C
 - The training order alternates labels; any custom training loop must shuffle.
 - DistilBERT's learning rate and batch size were tuned only at 2,000; the top three grid cells were within 0.0002 validation accuracy, far below noise (see `docs/decisions.md`). Mention it in the report.
 - DistilBERT tuning times include per-epoch validation passes; final-run training times do not, so do not compare them.
+- DistilBERT final training times include writing a checkpoint to Google Drive after every epoch (tuning runs wrote checkpoints to Colab's local disk). The 25,000 final run (536.6 s) took longer than its tuning run (523.0 s) despite skipping validation; this may be the Drive writes, but it was not measured.
+- DistilBERT GPU inference time on the same 20,000 reviews varied from 50.1 s to 59.5 s across the 4 final runs, though the model size is the same. Treat differences of that size as run-to-run variation.
 - DistilBERT CPU timing will run on role A's machine (see `docs/decisions.md`, 2026-11-30). Needs: role A's availability, the 25,000 final checkpoint (about 260 MB) copied there, and the CPU model recorded, since the baseline result files only say `cpu`.
 - `requirements.txt` was pinned on Python 3.13; it also installs cleanly on 3.12. Colab runs Python 3.13, where it was pinned.
 - The reason for choosing IMDB over SMS spam in `docs/decisions.md` needs confirmation by the team.
