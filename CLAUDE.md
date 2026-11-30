@@ -24,10 +24,13 @@ python -m pytest                 # fast tests, no network needed
 python -m scripts.make_split     # create the split once, or verify it (downloads IMDB)
 ```
 
-Experiment entry points are not written yet. Add their exact commands here when they exist:
-- Baseline (CPU), per training size N in 500, 2000, 10000, 25000: `python -m scripts.baseline tune --train-size N` (validation only, writes `results/tuning/`), then `python -m scripts.baseline final --train-size N` (reads the tuning file, evaluates test once, writes result and predictions; refuses to run twice). Done for all four sizes.
-- DistilBERT smoke test (64 examples, 1 epoch, CPU): TODO
-- DistilBERT full run (GPU, checkpoint every epoch to a configurable output dir): TODO
+Experiment entry points. Add exact commands here as they are written:
+- Baseline: TODO (`scripts/` entry point, CPU)
+- DistilBERT smoke test (64 examples, 1 epoch, CPU, writes no result files): `python -m scripts.train_distilbert --smoke`
+- DistilBERT tuning run (validation only, writes `results/tuning/`): `python -m scripts.train_distilbert --train-size 2000 --lr 3e-5 --batch-size 16 --epochs 2 --output-dir <checkpoint dir>`
+- DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir>`
+  (`python -m scripts.train_distilbert -h` lists all options. `--cpu-timing` and `scripts/time_distilbert_cpu.py` exist but are not used: no same-hardware CPU timing is run, see `docs/decisions.md`, 2026-11-30)
+- DistilBERT on Colab: open `notebooks/distilbert_gpu.ipynb` (T4 GPU); it clones the repo, runs the commands above, and writes results to Google Drive
 - Error analysis: TODO
 
 ## Layout
@@ -36,7 +39,7 @@ Experiment entry points are not written yet. Add their exact commands here when 
 src/         modules: data.py (loading, split), results.py (schema, result and prediction files), baseline.py (TF-IDF + logistic regression)
 scripts/     entry points, run as `python -m scripts.<name>`
 tests/       fast tests (pytest), no network or GPU
-notebooks/   only thin GPU launchers that call into src/ (none yet)
+notebooks/   only thin GPU launchers that call into src/ (distilbert_gpu.ipynb: Colab)
 splits/      the committed split definition
 results/     result JSON files; results/predictions/ per-example test predictions (CSV)
 docs/        long-lived docs; STATUS.md is the handoff file

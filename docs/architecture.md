@@ -9,9 +9,13 @@
 | `src/baseline.py` | TF-IDF + logistic regression: `tune` (grid on validation), `fit_eval` (timed final fit and test prediction), `hyperparameters`. Works on plain lists of texts and labels; never loads data itself. `fit_eval` also returns the fitted vectorizer and classifier (for top-coefficient analysis). |
 | `scripts/baseline.py` | `tune` and `final` commands for the baseline. `tune` writes `results/tuning/tfidf_logreg_<n>.json` (all grid rows plus best). `final` takes its hyperparameters from that file and writes the result and prediction files. |
 | `scripts/make_split.py` | Creates `splits/imdb_seed42.json` once, or verifies it, and prints class counts. |
-| `tests/` | Fast tests for the split logic and the results helpers. No network or GPU. |
+| `src/distilbert.py` | Fine-tunes `distilbert-base-uncased` with the Hugging Face `Trainer`. `Config` holds the hyperparameters and mode (tuning, `final`, `smoke`); `run(cfg)` does one run. Tuning writes `results/tuning/distilbert_<run>.json` (validation metrics per epoch); final writes the result file and prediction CSV through `src/results.py`, and with `cpu_timing` also `results/timing/distilbert_<n>_cpu.json`. `time_cpu_from_checkpoint` writes the same timing file later, on another machine, from a final run's saved checkpoint. Both CPU-timing paths are unused (see `docs/decisions.md`, 2026-11-30). |
+| `scripts/train_distilbert.py` | Command line for `src/distilbert.py`. |
+| `scripts/time_distilbert_cpu.py` | Times DistilBERT test inference on the current machine's CPU from a final checkpoint (timing only, no metrics). Not used: no same-hardware timing is run (see `docs/decisions.md`, 2026-11-30). |
+| `notebooks/distilbert_gpu.ipynb` | Colab launcher: clones the repo, installs, checks the split, runs smoke, tuning and final runs through `scripts/train_distilbert.py`, results and final checkpoints on Google Drive. No model logic. |
+| `tests/` | Fast tests for the split logic, the results helpers, and the DistilBERT plumbing (training and prediction faked). No network or GPU. |
 
-Planned (not written yet): a DistilBERT training script with a smoke-test mode, and an error-analysis script or notebook.
+Planned (not written yet): a baseline training script and an error-analysis script or notebook.
 
 ## Data flow
 

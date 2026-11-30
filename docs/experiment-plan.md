@@ -31,7 +31,7 @@ Each final evaluation writes `results/<model>_<train_size>.json` and `results/pr
 
 - Tune on validation only. Evaluate each final model on the test set exactly once.
 - Metrics: accuracy, F1 (positive class), training time, inference time.
-- Record the hardware (`device`) with every timing. The baseline runs on CPU and DistilBERT on GPU, so timings are reported as measured on that hardware and the report must say so.
+- Record the hardware (`device`) with every timing. The baseline runs on CPU and DistilBERT on GPU, so timings are reported as measured on that hardware and the report must say so. No same-hardware comparison is run (see `docs/decisions.md`, 2026-11-30).
 - No numbers in docs, slides, or the report unless they come from a logged run.
 
 ## Error analysis (on the 25,000-example models unless the team decides otherwise)
@@ -44,4 +44,4 @@ Each final evaluation writes `results/<model>_<train_size>.json` and `results/pr
 ## Open questions
 
 - DistilBERT hyperparameters beyond the starting point, and whether small training sizes need more epochs.
-- Whether DistilBERT timing should also be measured on CPU for a same-hardware comparison.
+- ~~Whether DistilBERT timing should also be measured on CPU for a same-hardware comparison.~~ No. Timings are reported as measured, with each model's hardware named (see `docs/decisions.md`, 2026-11-30).

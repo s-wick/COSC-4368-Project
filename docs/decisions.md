@@ -34,11 +34,60 @@ The split is disjoint by index, but IMDB itself contains repeated review texts. 
 
 F1 is the F1 score of the positive class (label 1). Training time is wall-clock time to fit the final model, including feature extraction or tokenization of the training data. Inference time is wall-clock time to predict the whole test set, including vectorization or tokenization. Hardware is recorded with each result.
 
-## 2026-11-29: Baseline configuration and selection rule
+## 2026-11-29: DistilBERT run mechanics (role B)
 
-TF-IDF + logistic regression, tuned separately at each training size on validation only. Grid: `C` in {0.01, 0.1, 1, 10, 100} x `ngram_range` in {(1,1), (1,2), (1,3)}, as proposed in `docs/experiment-plan.md`. Selection: highest validation accuracy; a tie goes to the earlier grid entry (smaller n-gram range, then smaller `C`). Fixed, not tuned: `min_df=2` (bounds the trigram vocabulary), `sublinear_tf=True`, `max_iter=1000`; everything else is the scikit-learn default (lowercasing, default tokenizer, no stop-word removal). Tuning fits the vectorizer on the training subset only. The reported training time is a separate fresh fit with the chosen settings, so it does not include tuning time.
+- Training time starts after the pretrained weights are loaded from disk. It covers tokenizing the training data and `Trainer.train()`, as in the metric definitions above. Final runs do no validation passes during training, so the training time is only training.
+- The number of epochs for a final run is chosen from the tuning runs' per-epoch validation scores. Final runs train for that fixed number of epochs and keep the last epoch's model. No early stopping, no best-checkpoint selection.
+- Checkpoints are written every epoch with model weights only (`save_only_model`), not optimizer state. An interrupted final run is restarted from scratch rather than resumed, because a resumed run would not have a valid training time.
+- Tokenization is not cached between runs, so a repeated run is not timed faster than the first.
+- GPU runs use fp16. The smoke test and CPU timing use fp32.
 
-## 2026-11-29: Baseline grid not extended
+## 2026-11-29: DistilBERT inference is also timed on CPU
 
-At train size 10,000 the best `C` (100) is the top of the grid, and at 10,000 and 25,000 the best n-gram range (1,3) is the top. We did not extend the grid: neighbouring cells differ by at most about 0.002 validation accuracy (about 10 of 5,000 reviews), and at 25,000 `C=10` and `C=100` tie. The grids are in `results/tuning/`.
+Superseded by "No same-hardware inference timing" (2026-11-30, below).
 
+Agreed by the DistilBERT owner (role B); the team may revisit. The baseline runs on CPU and DistilBERT on GPU, so the main timings compare different hardware. With `--cpu-timing`, a final DistilBERT run also predicts the whole test set on CPU with the same model and records only the time, the device, and the share of predictions that match the GPU run, in `results/timing/distilbert_<n>_cpu.json`. No metrics are computed from that pass, so the test set is still evaluated once. Training time on CPU is not measured.
+
+## 2026-11-30: DistilBERT CPU timing runs on the baseline's machine
+
+Superseded by "No same-hardware inference timing" (2026-11-30, below).
+
+Decided by the DistilBERT owner (role B); can be changed later. This refines the previous entry. The baseline was timed on role A's CPU, so DistilBERT's CPU inference timing is done on that same machine rather than on Colab: `scripts/time_distilbert_cpu.py` loads the 25,000 final run's last checkpoint and times prediction on the whole test set, timing only, writing `results/timing/distilbert_25000_cpu.json`. Only one training size is timed, because inference cost does not depend on training size. The in-run `--cpu-timing` flag stays available if the team switches to timing both models on Colab instead. The baseline result files record the device only as `cpu`, so the CPU model of role A's machine should be noted in `docs/results-log.md` for both timings.
+
+## 2026-11-30: No same-hardware inference timing; report timings as measured
+
+Decided by the group leader. This supersedes the two entries above ("DistilBERT inference is also timed on CPU" and "DistilBERT CPU timing runs on the baseline's machine"). No same-hardware CPU timing of DistilBERT will be run, and `results/timing/` stays empty. The report uses the timings already in the result files and states the hardware of each: TF-IDF + logistic regression on a CPU (role A's machine, Windows), DistilBERT on a Colab Tesla T4 GPU with fp16.
+
+Why a same-hardware comparison is not needed:
+- Each model is timed on the hardware it would normally be run on. The question for the report is the practical cost of each approach, and that is what these timings measure. DistilBERT is fine-tuned on a GPU; a CPU-only fine-tuning run would not be a realistic setup.
+- A CPU pass could only make DistilBERT's inference look slower than the recorded GPU time (a T4 is far faster than a CPU for transformer inference, and the GPU runs use fp16 while the CPU would use fp32). It would add one number, not change any conclusion. It was not measured, so the report does not give a size for it.
+- Training time on CPU was never going to be measured, so a same-hardware comparison would have covered inference only, at one training size.
+- It needed role B's 25,000 checkpoint (about 260 MB, not in git because `*.safetensors` is ignored) moved by hand to role A's machine.
+
+What the report must say:
+- The timings come from different hardware (CPU for the baseline, T4 GPU for DistilBERT), so they show the practical cost of each setup, not a like-for-like speed comparison of the two models.
+- Name the hardware for each model. The baseline result files only record `cpu`; the CPU model of role A's machine is not recorded in them, so state it in the report only if someone takes it from that machine.
+- DistilBERT's GPU inference time varied from 50.1 s to 59.5 s across the four final runs (see `docs/STATUS.md`); treat small differences as run-to-run variation.
+
+Code left in place, unused: `--cpu-timing` in `scripts/train_distilbert.py` (the notebook's `CPU_TIMING_SIZES` stays empty), `scripts/time_distilbert_cpu.py`, and `time_cpu_from_checkpoint` in `src/distilbert.py`. They can be removed in a later cleanup if the team wants.
+
+## 2026-11-30: Remove torchaudio and torchvision on Colab
+
+Decided by the DistilBERT owner (role B). On Colab, `pip install -r requirements.txt` replaces Colab's torch with the pinned `torch==2.15.0` (CUDA 13.2) but leaves Colab's preinstalled `torchaudio` (CUDA 13.0) in place. `transformers` imports `torchaudio` automatically when it is installed, and the CUDA mismatch made `from transformers import Trainer` fail, so the first Colab attempt's smoke test and all 6 tuning runs crashed before writing any files. The notebook now uninstalls `torchaudio` and `torchvision` after installing the requirements; the project uses neither. We keep the pinned torch rather than Colab's own build so every machine runs the same versions. pip also warns that Colab packages (`google-colab`, `cudf`, `numba`) want older pandas and numpy; those packages are not used by our runs.
+
+## 2026-11-30: DistilBERT hyperparameters for the final runs
+
+Decided by the DistilBERT owner (role B) from validation scores only; the test set was not used. Runs and per-epoch numbers are in `docs/results-log.md` (2026-11-30).
+
+| train size | lr | batch | epochs | validation accuracy / F1 (tuning run of exactly that length) |
+|---|---|---|---|---|
+| 500 | 3e-5 | 16 | 5 | 0.8682 / 0.8680 |
+| 2,000 | 3e-5 | 16 | 2 | 0.8848 / 0.8866 |
+| 10,000 | 3e-5 | 16 | 3 | 0.9062 / 0.9062 |
+| 25,000 | 3e-5 | 16 | 3 | 0.9124 / 0.9124 |
+
+Fixed for all sizes: max_len 256, warmup_ratio 0.1, weight_decay 0.01, seed 42, fp16 on GPU.
+
+- Learning rate and batch size come from a 3 x 2 grid (lr 2e-5, 3e-5, 5e-5; batch 16, 32) at 2,000 examples, 2 epochs. lr 3e-5 with batch 16 was best on both metrics (0.8848 / 0.8866), but lr 5e-5 with batch 16 or 32 reached 0.8846, a difference far below validation noise (about +/-0.005 standard error on 5,000 reviews). Batch 16 beat batch 32 at every learning rate, which fits the small training set: batch 32 halves the number of updates. The same lr and batch are used at every size so only the number of epochs varies; the grid was not repeated at 500, 10,000 or 25,000.
+- Epochs per size were checked with longer runs at lr 3e-5, batch 16. A 10-epoch run at 500 levelled off near 0.86 from epoch 6 and ended at 0.8624, no better than the 5-epoch run (0.8682). A 4-epoch run at 2,000 ended at 0.8834, no better than the 2-epoch run (0.8848). At 10,000 and 25,000 a 3-epoch run was still rising at epoch 3 (by 0.0078 and 0.0016). Because the learning rate decays to zero at the end of every run, a last-epoch rise is partly the schedule, and at the two sizes where a longer run was tried it did not help, so we did not test 4 epochs at 10,000 or 25,000.
+- Every chosen setting has a tuning run of exactly that length, so no extra confirmation runs were needed. This matters because epoch k of a longer run is not the same model as a k-epoch run.
