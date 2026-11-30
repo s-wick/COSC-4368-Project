@@ -1,0 +1,39 @@
+{
+  "model": "distilbert",
+  "train_size": 2000,
+  "hyperparameters": {
+    "model_name": "distilbert-base-uncased",
+    "learning_rate": 2e-05,
+    "batch_size": 16,
+    "epochs": 2,
+    "max_len": 256,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "validation_by_epoch": [
+    {
+      "eval_loss": 0.33340853452682495,
+      "eval_accuracy": 0.8608,
+      "eval_f1": 0.8515991471215352,
+      "eval_runtime": 7.9912,
+      "eval_samples_per_second": 625.69,
+      "eval_steps_per_second": 9.886,
+      "epoch": 1.0
+    },
+    {
+      "eval_loss": 0.29786065220832825,
+      "eval_accuracy": 0.8814,
+      "eval_f1": 0.8826439738769049,
+      "eval_runtime": 7.8406,
+      "eval_samples_per_second": 637.704,
+      "eval_steps_per_second": 10.076,
+      "epoch": 2.0
+    }
+  ],
+  "train_time_sec": 44.02969596999992,
+  "device": "cuda: Tesla T4",
+  "seed": 42,
+  "created_at": "2026-11-30T19:39:19+00:00",
+  "git_commit": "e074811",
+  "checkpoint_dir": "/content/checkpoints/tune_2000_lr2e-05_bs16_ep2_20261130T193811Z"
+}

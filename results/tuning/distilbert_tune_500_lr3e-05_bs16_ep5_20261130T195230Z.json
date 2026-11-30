@@ -1,0 +1,66 @@
+{
+  "model": "distilbert",
+  "train_size": 500,
+  "hyperparameters": {
+    "model_name": "distilbert-base-uncased",
+    "learning_rate": 3e-05,
+    "batch_size": 16,
+    "epochs": 5,
+    "max_len": 256,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "validation_by_epoch": [
+    {
+      "eval_loss": 0.6292738914489746,
+      "eval_accuracy": 0.7132,
+      "eval_f1": 0.7554570259208732,
+      "eval_runtime": 8.1615,
+      "eval_samples_per_second": 612.631,
+      "eval_steps_per_second": 9.68,
+      "epoch": 1.0
+    },
+    {
+      "eval_loss": 0.4414921998977661,
+      "eval_accuracy": 0.8052,
+      "eval_f1": 0.7713615023474178,
+      "eval_runtime": 7.7108,
+      "eval_samples_per_second": 648.443,
+      "eval_steps_per_second": 10.245,
+      "epoch": 2.0
+    },
+    {
+      "eval_loss": 0.47173187136650085,
+      "eval_accuracy": 0.8042,
+      "eval_f1": 0.7660692951015532,
+      "eval_runtime": 7.7187,
+      "eval_samples_per_second": 647.774,
+      "eval_steps_per_second": 10.235,
+      "epoch": 3.0
+    },
+    {
+      "eval_loss": 0.3666478097438812,
+      "eval_accuracy": 0.8486,
+      "eval_f1": 0.8583723105706268,
+      "eval_runtime": 7.5934,
+      "eval_samples_per_second": 658.463,
+      "eval_steps_per_second": 10.404,
+      "epoch": 4.0
+    },
+    {
+      "eval_loss": 0.3484257459640503,
+      "eval_accuracy": 0.8682,
+      "eval_f1": 0.8680152213098338,
+      "eval_runtime": 7.7307,
+      "eval_samples_per_second": 646.77,
+      "eval_steps_per_second": 10.219,
+      "epoch": 5.0
+    }
+  ],
+  "train_time_sec": 62.9875386650001,
+  "device": "cuda: Tesla T4",
+  "seed": 42,
+  "created_at": "2026-11-30T19:53:56+00:00",
+  "git_commit": "e074811",
+  "checkpoint_dir": "/content/checkpoints/tune_500_lr3e-05_bs16_ep5_20261130T195230Z"
+}

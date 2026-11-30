@@ -1,0 +1,111 @@
+{
+  "model": "distilbert",
+  "train_size": 500,
+  "hyperparameters": {
+    "model_name": "distilbert-base-uncased",
+    "learning_rate": 3e-05,
+    "batch_size": 16,
+    "epochs": 10,
+    "max_len": 256,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "validation_by_epoch": [
+    {
+      "eval_loss": 0.6601566672325134,
+      "eval_accuracy": 0.7002,
+      "eval_f1": 0.7354861478736545,
+      "eval_runtime": 8.1521,
+      "eval_samples_per_second": 613.336,
+      "eval_steps_per_second": 9.691,
+      "epoch": 1.0
+    },
+    {
+      "eval_loss": 0.4230620265007019,
+      "eval_accuracy": 0.8184,
+      "eval_f1": 0.8352685050798259,
+      "eval_runtime": 7.7115,
+      "eval_samples_per_second": 648.384,
+      "eval_steps_per_second": 10.244,
+      "epoch": 2.0
+    },
+    {
+      "eval_loss": 0.3391110599040985,
+      "eval_accuracy": 0.8588,
+      "eval_f1": 0.8623781676413256,
+      "eval_runtime": 7.6222,
+      "eval_samples_per_second": 655.977,
+      "eval_steps_per_second": 10.364,
+      "epoch": 3.0
+    },
+    {
+      "eval_loss": 0.5624323487281799,
+      "eval_accuracy": 0.8166,
+      "eval_f1": 0.8378426171529619,
+      "eval_runtime": 7.6147,
+      "eval_samples_per_second": 656.623,
+      "eval_steps_per_second": 10.375,
+      "epoch": 4.0
+    },
+    {
+      "eval_loss": 0.609607994556427,
+      "eval_accuracy": 0.8382,
+      "eval_f1": 0.8175050755695917,
+      "eval_runtime": 7.6691,
+      "eval_samples_per_second": 651.967,
+      "eval_steps_per_second": 10.301,
+      "epoch": 5.0
+    },
+    {
+      "eval_loss": 0.5643066763877869,
+      "eval_accuracy": 0.859,
+      "eval_f1": 0.8512971946846657,
+      "eval_runtime": 7.8571,
+      "eval_samples_per_second": 636.371,
+      "eval_steps_per_second": 10.055,
+      "epoch": 6.0
+    },
+    {
+      "eval_loss": 0.5684846043586731,
+      "eval_accuracy": 0.8614,
+      "eval_f1": 0.8596881959910914,
+      "eval_runtime": 8.0785,
+      "eval_samples_per_second": 618.925,
+      "eval_steps_per_second": 9.779,
+      "epoch": 7.0
+    },
+    {
+      "eval_loss": 0.5814843773841858,
+      "eval_accuracy": 0.8606,
+      "eval_f1": 0.8581314878892734,
+      "eval_runtime": 7.984,
+      "eval_samples_per_second": 626.25,
+      "eval_steps_per_second": 9.895,
+      "epoch": 8.0
+    },
+    {
+      "eval_loss": 0.5927968621253967,
+      "eval_accuracy": 0.8618,
+      "eval_f1": 0.858488634036453,
+      "eval_runtime": 8.1445,
+      "eval_samples_per_second": 613.912,
+      "eval_steps_per_second": 9.7,
+      "epoch": 9.0
+    },
+    {
+      "eval_loss": 0.5956848859786987,
+      "eval_accuracy": 0.8624,
+      "eval_f1": 0.8591318591318591,
+      "eval_runtime": 7.9227,
+      "eval_samples_per_second": 631.098,
+      "eval_steps_per_second": 9.971,
+      "epoch": 10.0
+    }
+  ],
+  "train_time_sec": 143.52143571499982,
+  "device": "cuda: Tesla T4",
+  "seed": 42,
+  "created_at": "2026-11-30T20:24:30+00:00",
+  "git_commit": "e074811",
+  "checkpoint_dir": "/content/checkpoints/tune_500_lr3e-05_bs16_ep10_20261130T202143Z"
+}
