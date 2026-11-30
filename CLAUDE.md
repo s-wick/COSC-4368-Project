@@ -28,8 +28,9 @@ Experiment entry points. Add exact commands here as they are written:
 - Baseline: TODO (`scripts/` entry point, CPU)
 - DistilBERT smoke test (64 examples, 1 epoch, CPU, writes no result files): `python -m scripts.train_distilbert --smoke`
 - DistilBERT tuning run (validation only, writes `results/tuning/`): `python -m scripts.train_distilbert --train-size 2000 --lr 3e-5 --batch-size 16 --epochs 2 --output-dir <checkpoint dir>`
-- DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir> --cpu-timing`
-  (`--cpu-timing` also times test inference on CPU and writes `results/timing/`; `python -m scripts.train_distilbert -h` lists all options)
+- DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir>`
+  (`--cpu-timing` also times test inference on the same machine's CPU and writes `results/timing/`; `python -m scripts.train_distilbert -h` lists all options)
+- DistilBERT CPU inference timing on the baseline's machine, from a final run's checkpoint: `python -m scripts.time_distilbert_cpu --train-size 25000 --checkpoint <final run dir>`
 - DistilBERT on Colab: open `notebooks/distilbert_gpu.ipynb` (T4 GPU); it clones the repo, runs the commands above, and writes results to Google Drive
 - Error analysis: TODO
 

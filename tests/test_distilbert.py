@@ -33,12 +33,15 @@ def fakes(monkeypatch):
         history = [] if eval_ds is None else [{"epoch": 1.0, "eval_accuracy": 0.5, "eval_f1": 0.5}]
         return D.Trained(None, None, 1.5, history, "cpu: fake")
 
-    def predict(trained, dataset, cfg, use_cpu=False):
+    def predict(trained, dataset, max_len, use_cpu=False):
+        calls["predict_max_len"] = max_len
         n = len(dataset)
         return np.arange(n) % 2, np.full(n, 0.7), 0.25, "cpu: fake"
 
     monkeypatch.setattr(data, "load_split", load_split)
     monkeypatch.setattr(data, "load_test", load_test)
+    monkeypatch.setattr(D, "load_checkpoint", lambda path: (None, None))
+    monkeypatch.setattr(D, "_cpu_trainer", lambda model, tokenizer: None)
     monkeypatch.setattr(D, "train_model", train_model)
     monkeypatch.setattr(D, "predict", predict)
     return calls
@@ -101,3 +104,36 @@ def test_final_refuses_before_training_if_result_exists(fakes, tmp_path):
     with pytest.raises(FileExistsError):
         D.run(cfg)
     assert fakes["train"] == 1
+
+
+def test_latest_checkpoint(tmp_path):
+    for step in (8, 16, 100):
+        (tmp_path / f"checkpoint-{step}").mkdir()
+    assert D.latest_checkpoint(tmp_path).name == "checkpoint-100"  # numeric, not string order
+    single = tmp_path / "checkpoint-8"
+    (single / "config.json").write_text("{}")
+    assert D.latest_checkpoint(single) == single
+    with pytest.raises(FileNotFoundError):
+        D.latest_checkpoint(tmp_path / "checkpoint-16")
+
+
+def test_cpu_timing_from_checkpoint(fakes, tmp_path):
+    cfg = D.Config(final=True, train_size=500, max_len=128, results_dir=str(tmp_path), output_dir=str(tmp_path / "ckpt"))
+    D.run(cfg)
+    run_dir = tmp_path / "ckpt" / "final_run"
+    (run_dir / "checkpoint-4").mkdir(parents=True)
+
+    path = D.time_cpu_from_checkpoint(run_dir, 500, tmp_path)
+    timing = json.loads(path.read_text())
+    assert fakes["predict_max_len"] == 128  # max_len comes from the final result file
+    assert timing["prediction_agreement_with_main_run"] == 1.0 and timing["n_eval"] == 10
+    assert timing["source"] == "checkpoint checkpoint-4"
+    with pytest.raises(FileExistsError):
+        D.time_cpu_from_checkpoint(run_dir, 500, tmp_path)
+
+
+def test_cpu_timing_needs_final_result(fakes, tmp_path):
+    (tmp_path / "checkpoint-4").mkdir()
+    with pytest.raises(FileNotFoundError):
+        D.time_cpu_from_checkpoint(tmp_path, 500, tmp_path)
+    assert fakes["load_test"] == 0
