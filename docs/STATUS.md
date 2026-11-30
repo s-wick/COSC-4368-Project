@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-11-30, role A session: the group leader decided against a same-hardware CPU timing of DistilBERT (`docs/decisions.md`, 2026-11-30). Branch `role-a-drop-cpu-timing`.
+Last updated: 2026-11-30, role A session helping role C: figures regenerated with DistilBERT, analysis draft added (`docs/analysis-report.md`). Branch `role-a-distilbert-figures`. Earlier the same day the group leader decided against a same-hardware CPU timing of DistilBERT (`docs/decisions.md`, 2026-11-30).
 
 ## Done
 
@@ -46,7 +46,7 @@ Last updated: 2026-11-30, role A session: the group leader decided against a sam
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.
    - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main`. Tuning and the 4 final runs are done and logged. The planned CPU timing of the 25,000 model was dropped (see `docs/decisions.md`, 2026-11-30). Role C can now use `results/predictions/distilbert_<n>.csv` for DistilBERT error analysis.
-   - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`. The existing figures in `figures/` were made on 2026-11-29, before the DistilBERT results existed, and show TF-IDF only: `learning_curve` has no DistilBERT line, and there is no DistilBERT confusion matrix, error sample, or model-disagreement analysis yet.
+   - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`. Done in the `role-a-distilbert-figures` PR: learning curve with both models, DistilBERT confusion matrix, `figures/slide7_cost` (both models, hardware labeled), `results/disagreements_25000.csv`, `results/errors_distilbert_25000.csv` (20 untagged errors), and a draft of report sections 5 and 6 in `docs/analysis-report.md`. Still to do: hand-tag the DistilBERT sample (then extend slides 8 and 9 to DistilBERT), tag both-wrong reviews, top TF-IDF words, confirm the length finding with the real tokenizer.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
 5. Add each new command to `CLAUDE.md`.
 
