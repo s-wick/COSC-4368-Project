@@ -12,6 +12,10 @@ Three modes (see ``scripts/train_distilbert.py`` for the command line):
 - smoke (``smoke=True``): 64 training examples, 1 epoch, CPU, 64 validation
   examples. Checks that the pipeline runs. Writes nothing to ``results/``.
 
+``time_cpu_from_checkpoint`` (``scripts/time_distilbert_cpu.py``) times test
+inference on CPU later, on another machine, from a final run's saved checkpoint.
+It is used to time DistilBERT on the same machine as the baseline.
+
 Timing follows docs/decisions.md. Training time covers tokenizing the training
 data and ``Trainer.train()``; loading the pretrained weights from disk is not
 counted. Inference time covers tokenizing and predicting the whole test set.
@@ -190,30 +194,109 @@ def train_model(cfg, train_ds, eval_ds, output_dir):
     return Trained(trainer, tokenizer, train_time, history, device_name(use_cpu))
 
 
-def predict(trained, dataset, cfg, use_cpu=False):
-    """Return ``(pred, score, seconds, device)``. ``seconds`` covers tokenization
-    and prediction. ``score`` is the softmax probability of the positive class."""
-    from transformers import DataCollatorWithPadding, Trainer
+def _cpu_trainer(model, tokenizer):
+    """A prediction-only Trainer on CPU in fp32."""
+    import tempfile
 
-    trainer = trained.trainer
-    if use_cpu:
-        trainer = Trainer(
-            model=trainer.model.to("cpu").float(),
-            args=_training_args(cfg, Path(trainer.args.output_dir) / "cpu_timing", True, evaluate=False),
-            data_collator=DataCollatorWithPadding(trained.tokenizer),
-            processing_class=trained.tokenizer,
-        )
+    from transformers import DataCollatorWithPadding, Trainer, TrainingArguments
+
+    args = TrainingArguments(
+        output_dir=tempfile.gettempdir(),  # nothing is written when only predicting
+        per_device_eval_batch_size=EVAL_BATCH_SIZE,
+        use_cpu=True,
+        report_to="none",
+    )
+    return Trainer(
+        model=model.to("cpu").float(),
+        args=args,
+        data_collator=DataCollatorWithPadding(tokenizer),
+        processing_class=tokenizer,
+    )
+
+
+def predict(trained, dataset, max_len, use_cpu=False):
+    """Return ``(pred, score, seconds, device)``. ``seconds`` covers tokenization
+    and prediction. ``score`` is the softmax probability of the positive class.
+    ``use_cpu`` moves the model to CPU first (for CPU timing)."""
+    trainer = _cpu_trainer(trained.trainer.model, trained.tokenizer) if use_cpu else trained.trainer
     _sync()
     start = time.perf_counter()
-    tok = tokenize(dataset, trained.tokenizer, cfg.max_len)
+    tok = tokenize(dataset, trained.tokenizer, max_len)
     logits = trainer.predict(tok).predictions
     _sync()
     seconds = time.perf_counter() - start
 
     logits = np.asarray(logits, dtype=np.float64)
-    logits = logits -logits.max(axis=1, keepdims=True)
+    logits = logits - logits.max(axis=1, keepdims=True)
     probs = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)
     return logits.argmax(axis=1), probs[:, 1], seconds, device_name(use_cpu)
+
+
+def timing_path(train_size, results_dir):
+    return Path(results_dir) / "timing" / f"{RESULT_MODEL}_{train_size}_cpu.json"
+
+
+def _write_cpu_timing(train_size, seconds, device, cpu_pred, main_pred, results_dir, source):
+    """Timing only: no metrics are computed from the CPU pass, so the test set is
+    still evaluated once. Agreement with the final run's predictions is a sanity check."""
+    path = timing_path(train_size, results_dir)
+    if path.exists():
+        raise FileExistsError(f"{path} exists")
+    timing = {
+        "model": RESULT_MODEL,
+        "train_size": train_size,
+        "inference_time_sec": seconds,
+        "n_eval": len(cpu_pred),
+        "device": device,
+        "prediction_agreement_with_main_run": float(np.mean(np.asarray(cpu_pred) == np.asarray(main_pred))),
+        "source": source,
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "git_commit": results._git_commit(),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(timing, indent=2) + "\n")
+    print(f"CPU inference {seconds:.1f}s for {len(cpu_pred)} reviews on {device}; wrote {path}")
+    return path
+
+
+def latest_checkpoint(path):
+    """``path`` is a checkpoint directory, or a run directory holding ``checkpoint-<step>``
+    directories; for a run directory the last one (the final model) is returned."""
+    path = Path(path)
+    steps = sorted(path.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
+    if steps:
+        return steps[-1]
+    if (path / "config.json").exists():
+        return path
+    raise FileNotFoundError(f"no checkpoint in {path}")
+
+
+def load_checkpoint(path):
+    """Return ``(model, tokenizer)`` saved by a training run."""
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    return AutoModelForSequenceClassification.from_pretrained(path), AutoTokenizer.from_pretrained(path)
+
+
+def time_cpu_from_checkpoint(checkpoint, train_size, results_dir=results.RESULTS_DIR):
+    """Time test inference on this machine's CPU with a final run's saved model.
+
+    For a same-hardware comparison with the baseline: run it on the machine the
+    baseline was timed on. Needs the final run's result and prediction files in
+    ``results_dir``. Writes ``results/timing/distilbert_<n>_cpu.json`` once.
+    """
+    results_dir = Path(results_dir)
+    if timing_path(train_size, results_dir).exists():
+        raise FileExistsError(f"{timing_path(train_size, results_dir)} exists")
+    final = results.read_result(results.result_path(RESULT_MODEL, train_size, results_dir))
+    main_pred = [r["pred"] for r in results.read_predictions(RESULT_MODEL, train_size, results_dir)]
+    ckpt = latest_checkpoint(checkpoint)
+    model, tokenizer = load_checkpoint(ckpt)
+    trained = Trained(_cpu_trainer(model, tokenizer), tokenizer, 0.0, [], "")
+
+    test = data.load_test()
+    pred, _, seconds, device = predict(trained, test, final["hyperparameters"]["max_len"], use_cpu=True)
+    return _write_cpu_timing(train_size, seconds, device, pred, main_pred, results_dir, source=f"checkpoint {ckpt.name}")
 
 
 def _stamp():
@@ -226,7 +309,10 @@ def run(cfg):
     n = cfg.train_size
     if cfg.final:
         # fail before spending GPU time, not after
-        for path in (results.result_path(RESULT_MODEL, n, results_dir), results.predictions_path(RESULT_MODEL, n, results_dir)):
+        outputs = [results.result_path(RESULT_MODEL, n, results_dir), results.predictions_path(RESULT_MODEL, n, results_dir)]
+        if cfg.cpu_timing:
+            outputs.append(timing_path(n, results_dir))
+        for path in outputs:
             if path.exists():
                 raise FileExistsError(f"{path} exists; final runs are done once (see CLAUDE.md)")
 
@@ -264,7 +350,7 @@ def run(cfg):
 
     test = data.load_test()
     y_true = list(test["label"])
-    pred, score, seconds, device = predict(trained, test, cfg)
+    pred, score, seconds, device = predict(trained, test, cfg.max_len)
     metrics = results.compute_metrics(y_true, pred)
     result = results.make_result(
         model=RESULT_MODEL,
@@ -283,20 +369,6 @@ def run(cfg):
     print(f"wrote {path}")
 
     if cfg.cpu_timing:
-        # Same model, same test set, timing only: no metrics are computed from this pass.
-        cpu_pred, _, cpu_seconds, cpu_device = predict(trained, test, cfg, use_cpu=True)
-        timing = {
-            "model": RESULT_MODEL,
-            "train_size": n,
-            "inference_time_sec": cpu_seconds,
-            "n_eval": len(y_true),
-            "device": cpu_device,
-            "prediction_agreement_with_main_run": float(np.mean(np.asarray(cpu_pred) == np.asarray(pred))),
-            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "git_commit": results._git_commit(),
-        }
-        timing_path = results_dir / "timing" / f"{RESULT_MODEL}_{n}_cpu.json"
-        timing_path.parent.mkdir(parents=True, exist_ok=True)
-        timing_path.write_text(json.dumps(timing, indent=2) + "\n")
-        print(f"CPU inference {cpu_seconds:.1f}s on {cpu_device}; wrote {timing_path}")
+        cpu_pred, _, cpu_seconds, cpu_device = predict(trained, test, cfg.max_len, use_cpu=True)
+        _write_cpu_timing(n, cpu_seconds, cpu_device, cpu_pred, pred, results_dir, source="same process as the final run")
     return path

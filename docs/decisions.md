@@ -45,3 +45,7 @@ F1 is the F1 score of the positive class (label 1). Training time is wall-clock 
 ## 2026-11-29: DistilBERT inference is also timed on CPU
 
 Agreed by the DistilBERT owner (role B); the team may revisit. The baseline runs on CPU and DistilBERT on GPU, so the main timings compare different hardware. With `--cpu-timing`, a final DistilBERT run also predicts the whole test set on CPU with the same model and records only the time, the device, and the share of predictions that match the GPU run, in `results/timing/distilbert_<n>_cpu.json`. No metrics are computed from that pass, so the test set is still evaluated once. Training time on CPU is not measured.
+
+## 2026-11-30: DistilBERT CPU timing runs on the baseline's machine
+
+Decided by the DistilBERT owner (role B); can be changed later. This refines the previous entry. The baseline was timed on role A's CPU, so DistilBERT's CPU inference timing is done on that same machine rather than on Colab: `scripts/time_distilbert_cpu.py` loads the 25,000 final run's last checkpoint and times prediction on the whole test set, timing only, writing `results/timing/distilbert_25000_cpu.json`. Only one training size is timed, because inference cost does not depend on training size. The in-run `--cpu-timing` flag stays available if the team switches to timing both models on Colab instead. The baseline result files record the device only as `cpu`, so the CPU model of role A's machine should be noted in `docs/results-log.md` for both timings.

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-11-29, end of the role A (baseline) session, branch `role-a-baseline` (not merged yet).
+Last updated: 2026-11-30, DistilBERT CPU timing moved to the baseline machine (role B, branch `grace/cpu-timing`).
 
 ## Done
 
@@ -38,7 +38,7 @@ Last updated: 2026-11-29, end of the role A (baseline) session, branch `role-a-b
 2. Someone other than the author reviews `src/data.py` and `src/results.py` for leakage.
 3. Role work, each on its own branch:
    - A (data and baseline): `scripts/` entry point for TF-IDF + logistic regression, validation tuning of `C` and n-gram range per training size, final test runs.
-   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main` and has not been run on Colab yet. Next: run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs (`--cpu-timing` on the 25,000 run).
+   - B (DistilBERT): script and Colab launcher (`notebooks/distilbert_gpu.ipynb`) merged (PR #8); the notebook clones `main` and has not been run on Colab yet. Next: run the notebook on a T4, validation tuning (lr {2e-5, 3e-5, 5e-5} x batch {16, 32}, warmup 0.1, mainly at 2,000, checked at 25,000; check whether 500/2,000 need more epochs), record choices in `docs/decisions.md`, then the 4 final runs; then CPU timing of the 25,000 model on role A's machine with `scripts/time_distilbert_cpu.py`.
    - C (evaluation and error analysis): confusion matrices, misclassified examples, top TF-IDF features, learning-curve plot, all from `results/` and `results/predictions/`.
    - D (slides and report): start from `docs/report-outline.md`; use only numbers from `docs/results-log.md`.
 5. Add each new command to `CLAUDE.md`.
@@ -51,7 +51,7 @@ Last updated: 2026-11-29, end of the role A (baseline) session, branch `role-a-b
 - IMDB has duplicate reviews across splits (97 texts shared by train and test). Kept on purpose; see `docs/decisions.md`.
 - The training order alternates labels; any custom training loop must shuffle.
 - DistilBERT hyperparameters beyond the starting point are not decided (tuning not run yet).
-- CPU timing on Colab is not the same machine as the baseline's CPU timing. Roles A and B must agree where both are timed for a same-hardware comparison.
+- DistilBERT CPU timing will run on role A's machine (see `docs/decisions.md`, 2026-11-30). Needs: role A's availability, the 25,000 final checkpoint (about 260 MB) copied there, and the CPU model recorded, since the baseline result files only say `cpu`.
 - `requirements.txt` was pinned on Python 3.13; it also installs cleanly on 3.12. Colab's Python version still needs a check.
 - The reason for choosing IMDB over SMS spam in `docs/decisions.md` needs confirmation by the team.
 - On Windows, Hugging Face prints a symlink warning (caching still works) and a warning about unauthenticated requests. Both are harmless.
