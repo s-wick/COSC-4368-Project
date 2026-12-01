@@ -52,7 +52,8 @@ def plot_confusion(model, n):
     ax.grid(False)
     for i in range(2):
         for j in range(2):
-            ax.text(j, i, f"{cm[i, j]:,}", ha="center", va="center")
+            ax.text(j, i, f"{cm[i, j]:,}", ha="center", va="center",
+                    color="white" if cm[i, j] > cm.max() / 2 else "black")
     ax.set_xticks([0, 1], ["neg", "pos"])
     ax.set_yticks([0, 1], ["neg", "pos"])
     ax.set_xlabel("Predicted")
@@ -75,7 +76,28 @@ def sample_errors(model, n, k=20, seed=42):
     return wrong
 
 
+def disagreement(n):
+    """Join both models' test predictions at size n; count and save the cases
+    where exactly one is right. Reads existing prediction files only."""
+    a = pd.read_csv(f"results/predictions/tfidf_logreg_{n}.csv")
+    b = pd.read_csv(f"results/predictions/distilbert_{n}.csv")
+    d = a.merge(b, on="test_idx", suffixes=("_tfidf", "_distilbert"))
+    assert len(d) == len(a) == len(b) and (d["label_tfidf"] == d["label_distilbert"]).all()
+    d["label"] = d["label_tfidf"]
+    t_ok, b_ok = d["pred_tfidf"] == d["label"], d["pred_distilbert"] == d["label"]
+    counts = {"both right": int((t_ok & b_ok).sum()),
+              "tfidf right, distilbert wrong": int((t_ok & ~b_ok).sum()),
+              "distilbert right, tfidf wrong": int((~t_ok & b_ok).sum()),
+              "both wrong": int((~t_ok & ~b_ok).sum())}
+    cols = ["test_idx", "label", "pred_tfidf", "score_tfidf", "pred_distilbert", "score_distilbert"]
+    d.loc[t_ok != b_ok, cols].to_csv(f"results/disagreements_{n}.csv", index=False)
+    return counts
+
+
 if __name__ == "__main__":
     plot_learning_curve()
-    print(plot_confusion("tfidf_logreg", 25000))
-    print(sample_errors("tfidf_logreg", 25000)[["test_idx", "label", "pred", "words"]])
+    for m in KEY:
+        print(m, plot_confusion(m, 25000).tolist())
+    # TF-IDF sample already exists and is hand-tagged; do not overwrite it.
+    print(sample_errors("distilbert", 25000)[["test_idx", "label", "pred", "words"]])
+    print(disagreement(25000))

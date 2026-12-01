@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
+from matplotlib.ticker import NullFormatter
 
 from shared.style import (COLORS, FIG_FULL, FIG_SLIDE, LABELS, MARKERS,
                           apply_style, save)
@@ -142,6 +143,46 @@ def slide7_cost_tfidf():
     save(fig, "figures/slide7_cost_tfidf")
 
 
+def slide7_cost_both():
+    """Training and inference time, both models, hardware in the legend.
+
+    The baseline ran on a CPU, DistilBERT on a Colab T4 GPU: this shows
+    practical cost as measured, not a same-hardware speed comparison.
+    Log y axis: the two models differ by about 15x in training time.
+    """
+    apply_style()
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_FULL[0] + 1.5, 3.2))
+    for model, key in [("tfidf_logreg", "tfidf"), ("distilbert", "distilbert")]:
+        rs = []
+        for n in SIZES:
+            with open(f"results/{model}_{n}.json") as f:
+                rs.append(json.load(f))
+        dev = rs[0]["device"].replace("cuda: ", "GPU ").replace("cpu", "CPU")
+        for ax, col in zip(axes, ["train_time_sec", "inference_time_sec"]):
+            ys = [r[col] for r in rs]
+            ax.plot(SIZES, ys, color=COLORS[key], marker=MARKERS[key],
+                    label=f"{LABELS[key]} ({dev})")
+            for x, y in zip(SIZES, ys):
+                ax.annotate(f"{y:.1f}s" if y < 10 else f"{y:.0f}s", (x, y),
+                            textcoords="offset points",
+                            xytext=(0, 7), ha="center", fontsize=8,
+                            color=COLORS[key])
+    for ax, title in zip(axes, ["Training time",
+                                "Inference time (20,000 reviews)"]):
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel("Training examples")
+        ax.set_ylabel("Seconds (log scale)")
+        ax.set_title(title)
+    for ax, ticks in zip(axes, [[1, 10, 100, 500], [10, 20, 50]]):
+        ax.set_yticks(ticks, [f"{t}" for t in ticks])
+        ax.yaxis.set_minor_formatter(NullFormatter())
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    save(fig, "figures/slide7_cost")
+
+
 # ---------------------------------------------------------------- slide 8
 def slide8_error_categories():
     """Counts of hand-tagged categories in the 20-error sample (TF-IDF, 25k)."""
@@ -204,5 +245,6 @@ if __name__ == "__main__":
     slide3_split()
     slide5_tuning()
     slide7_cost_tfidf()
+    slide7_cost_both()
     slide8_error_categories()
     slide9_review_length()

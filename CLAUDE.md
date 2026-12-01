@@ -31,7 +31,7 @@ Experiment entry points. Add exact commands here as they are written:
 - DistilBERT final run (GPU, test set once, checkpoint every epoch): `python -m scripts.train_distilbert --final --train-size <n> --lr <lr> --batch-size <bs> --epochs <e> --output-dir <checkpoint dir>`
   (`python -m scripts.train_distilbert -h` lists all options. `--cpu-timing` and `scripts/time_distilbert_cpu.py` exist but are not used: no same-hardware CPU timing is run, see `docs/decisions.md`, 2026-11-30)
 - DistilBERT on Colab: open `notebooks/distilbert_gpu.ipynb` (T4 GPU); it clones the repo, runs the commands above, and writes results to Google Drive
-- Error analysis: TODO
+- Error analysis and figures (role C, needs the IMDB download for the error sample): `python -m scripts.evaluate_c` (learning curve, confusion matrices for both models, `results/errors_distilbert_25000.csv` sample to hand-tag, `results/disagreements_25000.csv`); `python -m scripts.slide_visuals` (slide figures, including `figures/slide7_cost`). Draft analysis: `docs/analysis-report.md`.
 
 ## Layout
 
