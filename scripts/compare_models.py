@@ -6,7 +6,7 @@ Needs results/predictions/{tfidf_logreg,distilbert}_<n>.csv for all four sizes.
 Writes:
   figures/accuracy_by_length.(pdf|png)
   results/errors_distilbert_25000.csv      20 random DistilBERT errors (tag by hand)
-  results/disagreements_25000.csv          10 reviews where the models disagree (tag by hand)
+  results/disagreement_sample_25000.csv          10 reviews where the models disagree (tag by hand)
 
 McNemar's exact test: among reviews where exactly one model is right, if the
 models were equally good each would win about half of them. The p-value is a
@@ -128,8 +128,8 @@ def error_samples(d, seed=42):
     dis = pd.concat([only_b.assign(who_right="DistilBERT"), only_t.assign(who_right="TF-IDF")])
     dis["category"] = ""
     dis[["test_idx", "label", "pred_tfidf", "pred_bert", "who_right", "text", "words", "category"]] \
-        .to_csv("results/disagreements_25000.csv", index=False)
-    print("\nwrote results/errors_distilbert_25000.csv and results/disagreements_25000.csv "
+        .to_csv("results/disagreement_sample_25000.csv", index=False)
+    print("\nwrote results/errors_distilbert_25000.csv and results/disagreement_sample_25000.csv "
           "(copy to *_tagged.csv before tagging by hand)")
 
 
