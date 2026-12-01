@@ -107,7 +107,7 @@ def by_length(d):
     ax.set_xlabel("Words per review")
     ax.set_ylabel("Test accuracy")
     ax.set_title("Accuracy by review length (25,000-example models)")
-    ax.legend(loc="lower left")
+    ax.legend(loc="upper center", ncol=2)
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     save(fig, "figures/accuracy_by_length")
